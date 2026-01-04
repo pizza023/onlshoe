@@ -1,0 +1,214 @@
+<?php
+	//include("function/session.php");
+	include("db/dbconn.php");
+?>
+<!DOCTYPE html>
+<html>
+<head>
+	<title>ร้านรองเท้าออนไลน์</title>
+	<link rel="icon" href="img/logo.jpg" />
+	<link rel = "stylesheet" type = "text/css" href="css/style.css" media="all">
+	<link rel="stylesheet" type="text/css" href="css/bootstrap.css">
+	<script src="js/bootstrap.js"></script>
+	<script src="js/jquery-1.7.2.min.js"></script>
+	<script src="js/carousel.js"></script>
+	<script src="js/button.js"></script>
+	<script src="js/dropdown.js"></script>
+	<script src="js/tab.js"></script>
+	<script src="js/tooltip.js"></script>
+	<script src="js/popover.js"></script>
+	<script src="js/collapse.js"></script>
+	<script src="js/modal.js"></script>
+	<script src="js/scrollspy.js"></script>
+	<script src="js/alert.js"></script>
+	<script src="js/transition.js"></script>
+	<script src="js/bootstrap.min.js"></script>
+</head>
+<body>
+	<div id="header">
+		<img src="img/logo.jpg">
+		<label>ร้านรองเท้าออนไลน์</label>
+
+		<ul>
+			<li><a href="#signup" data-toggle="modal">สมัครสมาชิก</a></li>
+			<li><a href="#login" data-toggle="modal">เข้าสู่ระบบ</a></li>
+		</ul>
+	</div>
+
+	<div id="profile" class="modal hide fade" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true" style="width:700px;">
+		<div class="modal-header">
+			<button type="button" class="close" data-dismiss="modal" aria-hidden="true">x</button>
+			<h3 id="myModalLabel">บัญชีของฉัน</h3>
+		</div>
+		<div class="modal-body">
+			<center>
+			<form method="post">
+				<table>
+					<tr>
+						<td class="profile">ชื่อ:</td><td class="profile"><?php echo $fetch['firstname'];?>&nbsp;<?php echo $fetch['mi'];?>&nbsp;<?php echo $fetch['lastname'];?></td>
+					</tr>
+					<tr>
+						<td class="profile">ที่อยู่:</td><td class="profile"><?php echo $fetch['address'];?></td>
+					</tr>
+					<tr>
+						<td class="profile">ประเทศ:</td><td class="profile"><?php echo $fetch['country'];?></td>
+					</tr>
+					<tr>
+						<td class="profile">รหัสไปรษณีย์:</td><td class="profile"><?php echo $fetch['zipcode'];?></td>
+					</tr>
+					<tr>
+						<td class="profile">เบอร์มือถือ:</td><td class="profile"><?php echo $fetch['mobile'];?></td>
+					</tr>
+					<tr>
+						<td class="profile">เบอร์โทรศัพท์:</td><td class="profile"><?php echo $fetch['telephone'];?></td>
+					</tr>
+					<tr>
+						<td class="profile">อีเมล:</td><td class="profile"><?php echo $fetch['email'];?></td>
+					</tr>
+				</table>
+		</div>
+		<div class="modal-footer">
+			<a href="account.php?id=<?php echo $fetch['customerid']; ?>"><input type="button" class="btn btn-success" name="edit" value="แก้ไขบัญชี"></a>
+			<button class="btn btn-danger" data-dismiss="modal" aria-hidden="true">ปิด</button>
+		</div>
+			</form>
+	</div>
+
+	<br>
+<div id="container">
+	<div class="nav">
+		 <ul>
+			<li><a href="home.php"><i class="icon-home"></i>หน้าแรก</a></li>
+			<li><a href="product.php"><i class="icon-th-list"></i>สินค้า</a></li>
+			<li><a href="aboutus.php"><i class="icon-bookmark"></i>เกี่ยวกับเรา</a></li>
+		</ul>
+	</div>
+
+	<form method="post" class="well" style="background-color:#fff;">
+	<table class="table">
+	<label style="font-size:25px;">ตะกร้าของฉัน</label>
+		<tr>
+			<th><h3>รูปสินค้า</h3></td>
+			<th><h3>ชื่อสินค้า</h3></th>
+			<th><h3>ขนาด</h3></th>
+			<th><h3>จำนวน</h3></th>
+			<th><h3>ราคา</h3></th>
+			<th><h3>เพิ่ม</h3></th>
+			<th><h3>ลบ</h3></th>
+			<th><h3>รวมย่อย</h3></th>
+		</tr>
+
+<?php
+	if (isset($_GET['id'])) $id=$_GET['id']; else $id=1;
+	if (isset($_GET['action'])) $action=$_GET['action']; else $action="empty";
+
+	switch($action)
+	{
+		case "view":
+			if (isset($_SESSION['cart'][$id])) $_SESSION['cart'][$id];
+		break;
+		case "add":
+			if (isset($_SESSION['cart'][$id])) $_SESSION['cart'][$id]++;
+			else $_SESSION['cart'][$id]=1;
+		break;
+		case "remove":
+			if (isset($_SESSION['cart'][$id]))
+			{
+				$_SESSION['cart'][$id]--;
+				if ($_SESSION['cart'][$id]==0) unset($_SESSION['cart'][$id]);
+			}
+		break;
+		case "empty":
+			unset($_SESSION['cart']);
+		break;
+	}
+
+if (isset($_SESSION['cart']))
+{
+	$total=0;
+	foreach($_SESSION['cart'] as $id => $x)
+	{
+	$result=$conn->query("SELECT * FROM product WHERE product_id=$id");
+	$myrow=$result->fetch_array();
+	$name=$myrow['product_name'];
+	$name=substr($name,0,40);
+	$price=$myrow['product_price'];
+	$image=$myrow['product_image'];
+	$product_size=$myrow['product_size'];
+	$line_cost=$price*$x;
+	$total+=$line_cost;
+
+		echo "<tr class='table'>";
+		echo "<td><h4><img height='70px' width='70px' src='photo/".$image."'></h4></td>";
+		echo "<td><h4><input type='hidden' required value='".$id."' name='pid[]'> ".$name."</h4></td>";
+		echo "<td><h4>".$product_size."</h4></td>";
+		echo "<td><h4><input type='hidden' required value='".$x."' name='qty[]'> ".$x."</h4></td>";
+		echo "<td><h4>".$price."</h4></td>";
+		echo "<td><h4><a href='cart.php?id=".$id."&action=add'><i class='icon-plus-sign'></i></a></td>";
+		echo "<td><h4><a href='cart.php?id=".$id."&action=remove'><i class='icon-minus-sign'></i></a></td>";
+		echo "<td><strong><h3>P ".$line_cost."</h3></strong></td>";
+		echo "</tr>";
+	}
+
+	echo"<tr>";
+	echo "<td></td><td></td><td></td><td></td>";
+	echo "<td><h2>รวมทั้งหมด:</h2></td>";
+	echo "<td><strong><input type='hidden' value='".$total."' required name='total'><h2 class='text-danger'>P ".$total."</h2></strong></td>";
+	echo "<td></td>";
+	echo "<td><a class='btn btn-danger btn-sm pull-right' href='cart.php?id=".$id."&action=empty'><i class='fa fa-trash-o'></i> ล้างตะกร้า</a></td>";
+	echo "</tr>";
+}
+else
+	echo "<font color='#111' class='alert alert-error' style='float:right'>ตะกร้าว่าง</font>";
+?>
+	</table>
+
+	<div class='pull-right'>
+	<a href='product.php' class='btn btn-inverse btn-lg'>เลือกซื้อสินค้าต่อ</a>
+	<?php echo "<button name='pay_now' type='submit' class='btn btn-inverse btn-lg'>ชำระเงิน</button>";
+	include ("function/paypal.php");
+	?>
+	</form>
+	</div>
+
+	<div id="purchase" class="modal hide fade" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true" style="width:400px;">
+		<div class="modal-header">
+			<button type="button" class="close" data-dismiss="modal" aria-hidden="true">x</button>
+			<h3 id="myModalLabel">ช่องทางการชำระเงิน</h3>
+		</div>
+		<div class="modal-body">
+			<form method="post">
+				<center>
+					<input type="image" src="images/button.jpg" border="0" name="submit" alt="ชำระเงินผ่าน PayPal - รวดเร็ว ปลอดภัยและฟรี!" />
+					<br/><br/>
+					<button class="btn btn-lg">เงินสด</button>
+				</center>
+		</div>
+		<div class="modal-footer">
+			<button class="btn btn-danger" data-dismiss="modal" aria-hidden="true">ปิด</button>
+				</form>
+		</div>
+	</div>
+
+	<br /><br />
+</div>
+<br />
+
+<div id="footer">
+	<div class="foot">
+		<label style="font-size:17px;"> ลิขสิทธิ์ &copy; </label>
+		<p style="font-size:25px;">ร้านรองเท้าออนไลน์ 2017 จัดทำโดย <a href="https://code-projects.org/">Code-Projects</a></p>
+	</div>
+
+	<div id="foot">
+		<h4>ลิงก์</h4>
+		<ul>
+			<a href="http://www.facebook.com/OnlineShoeStore"><li>Facebook</li></a>
+			<a href="http://www.twitter.com/OnlineShoeStore"><li>Twitter</li></a>
+			<a href="http://www.pinterest.com/OnlineShoeStore"><li>Pinterest</li></a>
+			<a href="http://www.tumblr.com/OnlineShoeStore"><li>Tumblr</li></a>
+		</ul>
+	</div>
+</div>
+</body>
+</html>
